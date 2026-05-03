@@ -30,7 +30,7 @@ A complete business management platform for ladies boutiques — built with HTML
 git clone https://github.com/ZohaShakil/boutique-management-system
 ```
 
-## 👩‍💻 Author
+##  Author
 
 **Zoha Shakeel**  
 BS Information Technology — NUTECH Islamabad  
