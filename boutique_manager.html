@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boutique Manager — Ladies Collection</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #fdf4f8;
+  --surface: #fff;
+  --surface2: #fdf0f5;
+  --border: #f0d6e4;
+  --primary: #c2185b;
+  --primary-light: #f8bbd9;
+  --primary-dark: #880e4f;
+  --text: #2d1b25;
+  --muted: #9e7a8a;
+  --green: #2e7d32;
+  --green-bg: #e8f5e9;
+  --red: #c62828;
+  --red-bg: #ffebee;
+  --yellow: #f57f17;
+  --yellow-bg: #fff8e1;
+  --blue: #1565c0;
+  --blue-bg: #e3f2fd;
+}
+body { min-height:100vh; font-family:'Plus Jakarta Sans',sans-serif; background:var(--bg); color:var(--text); }
+.layout { display:flex; min-height:100vh; }
+
+/* SIDEBAR */
+.sidebar {
+  width:230px; background:var(--primary-dark); padding:0; flex-shrink:0;
+  display:flex; flex-direction:column;
+}
+.sidebar-logo {
+  padding:24px 20px 20px;
+  border-bottom:1px solid rgba(255,255,255,0.1);
+}
+.sidebar-logo h2 { font-size:18px; font-weight:700; color:#fff; }
+.sidebar-logo p { font-size:11px; color:rgba(255,255,255,0.5); margin-top:2px; }
+.nav-item {
+  display:flex; align-items:center; gap:10px; padding:13px 20px;
+  color:rgba(255,255,255,0.6); font-size:14px; cursor:pointer;
+  border:none; background:none; width:100%; text-align:left;
+  font-family:'Plus Jakarta Sans',sans-serif; transition:all 0.15s;
+}
+.nav-item:hover { background:rgba(255,255,255,0.1); color:#fff; }
+.nav-item.active { background:rgba(255,255,255,0.15); color:#fff; border-left:3px solid var(--primary-light); }
+.nav-icon { font-size:17px; }
+.nav-section { padding:16px 20px 6px; font-size:10px; color:rgba(255,255,255,0.35); letter-spacing:1.5px; text-transform:uppercase; }
+
+/* MAIN */
+.main { flex:1; padding:28px; overflow-y:auto; }
+.topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; }
+.page-title { font-size:22px; font-weight:700; color:var(--text); }
+.page-title small { display:block; font-size:12px; color:var(--muted); font-weight:400; margin-top:2px; }
+
+/* BUTTONS */
+.btn { padding:10px 18px; border-radius:10px; border:none; font-family:'Plus Jakarta Sans',sans-serif; font-size:14px; font-weight:600; cursor:pointer; transition:all 0.15s; }
+.btn-primary { background:var(--primary); color:#fff; }
+.btn-primary:hover { background:var(--primary-dark); }
+.btn-outline { background:#fff; color:var(--primary); border:1.5px solid var(--primary); }
+.btn-outline:hover { background:var(--surface2); }
+.btn-sm { padding:6px 12px; font-size:12px; }
+.btn-danger { background:var(--red-bg); color:var(--red); border:1px solid #ffcdd2; }
+.btn-success { background:var(--green-bg); color:var(--green); border:1px solid #c8e6c9; }
+.btn-csv { background:var(--green-bg); color:var(--green); border:1.5px solid #a5d6a7; }
+.btn-csv:hover { background:#c8e6c9; }
+.btn-row { display:flex; gap:10px; flex-wrap:wrap; }
+
+/* STATS */
+.stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:22px; }
+.stat-card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:18px; }
+.stat-icon { font-size:26px; margin-bottom:10px; }
+.stat-val { font-family:'Space Mono',monospace; font-size:22px; font-weight:700; color:var(--primary); }
+.stat-label { font-size:12px; color:var(--muted); margin-top:4px; }
+.stat-urdu { font-size:11px; color:var(--muted); opacity:0.7; }
+
+/* CARDS */
+.card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:22px; margin-bottom:18px; }
+.card-title { font-size:15px; font-weight:700; color:var(--text); margin-bottom:4px; }
+.card-sub { font-size:12px; color:var(--muted); margin-bottom:18px; }
+
+/* TABLE */
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; }
+th { text-align:left; font-size:12px; color:var(--muted); font-weight:600; padding:10px 12px; border-bottom:2px solid var(--border); text-transform:uppercase; letter-spacing:0.5px; background:var(--surface2); }
+td { padding:13px 12px; font-size:14px; border-bottom:1px solid #fce4ec; vertical-align:middle; }
+tr:hover td { background:#fff5f8; }
+.empty-row td { text-align:center; color:var(--muted); padding:32px; font-size:14px; }
+
+/* PILLS */
+.pill { display:inline-block; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:600; }
+.pill-pending { background:var(--yellow-bg); color:var(--yellow); }
+.pill-progress { background:var(--blue-bg); color:var(--blue); }
+.pill-done { background:var(--green-bg); color:var(--green); }
+.pill-delivered { background:#f3e5f5; color:#6a1b9a; }
+.pill-tailor { background:var(--blue-bg); color:var(--blue); }
+.pill-embroidery { background:#fce4ec; color:var(--primary); }
+.pill-paid { background:var(--green-bg); color:var(--green); }
+.pill-unpaid { background:var(--red-bg); color:var(--red); }
+
+/* MODAL */
+.modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.5); display:none; align-items:center; justify-content:center; z-index:100; backdrop-filter:blur(4px); }
+.modal-overlay.open { display:flex; }
+.modal { background:var(--surface); border-radius:20px; padding:28px; width:100%; max-width:480px; max-height:90vh; overflow-y:auto; box-shadow:0 20px 60px rgba(194,24,91,0.2); }
+.modal h3 { font-size:18px; font-weight:700; color:var(--text); margin-bottom:4px; }
+.modal-sub { font-size:13px; color:var(--muted); margin-bottom:20px; }
+.form-group { display:flex; flex-direction:column; gap:5px; margin-bottom:14px; }
+.form-group label { font-size:13px; color:var(--muted); font-weight:600; }
+.form-group label span { font-weight:400; opacity:0.7; }
+input[type=text], input[type=number], input[type=date], input[type=tel], select.fsel, textarea {
+  background:var(--surface2); border:1.5px solid var(--border); border-radius:10px;
+  padding:11px 14px; color:var(--text); font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:14px; outline:none; width:100%; transition:border 0.2s;
+}
+input:focus, select.fsel:focus, textarea:focus { border-color:var(--primary); }
+textarea { resize:vertical; min-height:70px; }
+.modal-btns { display:flex; gap:10px; margin-top:6px; }
+.modal-btns .btn { flex:1; padding:12px; }
+.btn-cancel { background:var(--surface2); color:var(--muted); border:1px solid var(--border); }
+
+/* PAGES */
+.page { display:none; }
+.page.active { display:block; }
+
+/* FILTERS */
+.filters { display:flex; gap:8px; flex-wrap:wrap; }
+select.filter { background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:7px 12px; color:var(--text); font-family:'Plus Jakarta Sans',sans-serif; font-size:13px; outline:none; }
+
+/* WORKER CARD */
+.worker-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+.worker-card { background:var(--surface); border:1.5px solid var(--border); border-radius:14px; padding:18px; }
+.worker-name { font-size:16px; font-weight:700; margin-bottom:4px; }
+.worker-type { font-size:13px; color:var(--muted); margin-bottom:10px; }
+.worker-stat { display:flex; justify-content:space-between; font-size:13px; margin-top:6px; }
+.worker-actions { display:flex; gap:6px; margin-top:12px; }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <h2>🌸 Boutique</h2>
+    <p>Ladies Collection Manager</p>
+  </div>
+  <div class="nav-section">Overview</div>
+  <button class="nav-item active" onclick="showPage('dashboard',this)"><span class="nav-icon">📊</span> Dashboard</button>
+  <div class="nav-section">Management</div>
+  <button class="nav-item" onclick="showPage('clients',this)"><span class="nav-icon">👩</span> Clients — کلائنٹس</button>
+  <button class="nav-item" onclick="showPage('orders',this)"><span class="nav-icon">📋</span> Orders — آرڈرز</button>
+  <button class="nav-item" onclick="showPage('workers',this)"><span class="nav-icon">🧵</span> Workers — کارکن</button>
+  <div class="nav-section">Export</div>
+  <button class="nav-item" onclick="showPage('export',this)"><span class="nav-icon">📥</span> CSV Export</button>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div class="topbar">
+      <div class="page-title">Dashboard <small>بوتیک کا مکمل جائزہ</small></div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">👩</div>
+        <div class="stat-val" id="dClients">0</div>
+        <div class="stat-label">Total Clients</div>
+        <div class="stat-urdu">کل کلائنٹس</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📋</div>
+        <div class="stat-val" id="dOrders">0</div>
+        <div class="stat-label">Total Orders</div>
+        <div class="stat-urdu">کل آرڈرز</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🧵</div>
+        <div class="stat-val" id="dWorkers">0</div>
+        <div class="stat-label">Workers</div>
+        <div class="stat-urdu">کارکن</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">💰</div>
+        <div class="stat-val" id="dRevenue">0</div>
+        <div class="stat-label">Revenue (PKR)</div>
+        <div class="stat-urdu">کل آمدنی</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+      <div class="card">
+        <div class="card-title">Recent Orders — حالیہ آرڈرز</div>
+        <div class="card-sub">Latest 5 orders</div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Client</th><th>Item</th><th>Status</th><th>Amount</th></tr></thead>
+          <tbody id="dashOrders"></tbody></table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Pending Payments — باقی ادائیگی</div>
+        <div class="card-sub">Unpaid orders</div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Client</th><th>Amount</th><th>Due Date</th></tr></thead>
+          <tbody id="dashPending"></tbody></table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLIENTS -->
+  <div class="page" id="page-clients">
+    <div class="topbar">
+      <div class="page-title">Clients <small>کلائنٹس کا ریکارڈ</small></div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="openModal('client')">+ نئی کلائنٹ / Add Client</button>
+      </div>
+    </div>
+    <div class="card">
+      <table><thead><tr><th>#</th><th>Name نام</th><th>Phone فون</th><th>Address پتہ</th><th>Orders</th><th>Action</th></tr></thead>
+      <tbody id="clientTable"></tbody></table>
+    </div>
+  </div>
+
+  <!-- ORDERS -->
+  <div class="page" id="page-orders">
+    <div class="topbar">
+      <div class="page-title">Orders <small>آرڈرز کا ریکارڈ</small></div>
+      <div class="btn-row">
+        <select class="filter" id="filterStatus" onchange="renderOrders()">
+          <option value="">All Status</option>
+          <option value="pending">Pending</option>
+          <option value="in-progress">In Progress</option>
+          <option value="done">Done</option>
+          <option value="delivered">Delivered</option>
+        </select>
+        <button class="btn btn-primary" onclick="openModal('order')">+ نیا آرڈر / Add Order</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table><thead><tr><th>#</th><th>Client</th><th>Item کپڑا</th><th>Worker</th><th>Delivery Date</th><th>Status</th><th>Amount</th><th>Payment</th><th>Action</th></tr></thead>
+        <tbody id="orderTable"></tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- WORKERS -->
+  <div class="page" id="page-workers">
+    <div class="topbar">
+      <div class="page-title">Workers <small>کارکنوں کا ریکارڈ</small></div>
+      <button class="btn btn-primary" onclick="openModal('worker')">+ نیا کارکن / Add Worker</button>
+    </div>
+    <div class="worker-grid" id="workerGrid"></div>
+    <div id="workerEmpty" style="display:none;text-align:center;color:var(--muted);padding:40px;font-size:14px;">کوئی کارکن نہیں — No workers added yet</div>
+  </div>
+
+  <!-- EXPORT -->
+  <div class="page" id="page-export">
+    <div class="topbar">
+      <div class="page-title">CSV Export <small>ڈیٹا ڈاؤن لوڈ کریں</small></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;">
+      <div class="card" style="text-align:center;">
+        <div style="font-size:40px;margin-bottom:12px;">👩</div>
+        <div class="card-title">Clients Data</div>
+        <div class="card-sub">کلائنٹس کا ڈیٹا</div>
+        <button class="btn btn-csv" style="width:100%" onclick="exportCSV('clients')">📥 Download CSV</button>
+      </div>
+      <div class="card" style="text-align:center;">
+        <div style="font-size:40px;margin-bottom:12px;">📋</div>
+        <div class="card-title">Orders Data</div>
+        <div class="card-sub">آرڈرز کا ڈیٹا</div>
+        <button class="btn btn-csv" style="width:100%" onclick="exportCSV('orders')">📥 Download CSV</button>
+      </div>
+      <div class="card" style="text-align:center;">
+        <div style="font-size:40px;margin-bottom:12px;">🧵</div>
+        <div class="card-title">Workers Data</div>
+        <div class="card-sub">کارکنوں کا ڈیٹا</div>
+        <button class="btn btn-csv" style="width:100%" onclick="exportCSV('workers')">📥 Download CSV</button>
+      </div>
+    </div>
+    <div class="card" style="margin-top:0;">
+      <div class="card-title">📊 Full Report — مکمل رپورٹ</div>
+      <div class="card-sub">Download all data in one file</div>
+      <button class="btn btn-primary" onclick="exportCSV('all')">📥 Download Full Report CSV</button>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalBox"></div>
+</div>
+
+<script>
+let clients = [], orders = [], workers = [];
+let editId = null, editType = null;
+
+// ---- PAGES ----
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(el) el.classList.add('active');
+  renderAll();
+}
+
+// ---- MODAL ----
+function openModal(type, id=null) {
+  editType = type; editId = id;
+  const box = document.getElementById('modalBox');
+  if(type==='client') box.innerHTML = clientModal(id);
+  else if(type==='order') box.innerHTML = orderModal(id);
+  else if(type==='worker') box.innerHTML = workerModal(id);
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  editId = null; editType = null;
+}
+
+// ---- CLIENT MODAL ----
+function clientModal(id) {
+  const c = id ? clients.find(c=>c.id===id) : null;
+  return `
+    <h3>👩 ${id?'Edit':'New'} Client</h3>
+    <div class="modal-sub">${id?'تفصیلات تبدیل کریں':'نئی کلائنٹ شامل کریں'}</div>
+    <div class="form-group"><label>Name — نام</label><input type="text" id="cName" placeholder="Client name" value="${c?c.name:''}"/></div>
+    <div class="form-group"><label>Phone — فون</label><input type="tel" id="cPhone" placeholder="03xx-xxxxxxx" value="${c?c.phone:''}"/></div>
+    <div class="form-group"><label>Address — پتہ <span>(Optional)</span></label><input type="text" id="cAddr" placeholder="City / Area" value="${c?c.address:''}"/></div>
+    <div class="form-group"><label>Note — نوٹ <span>(Optional)</span></label><textarea id="cNote">${c?c.note:''}</textarea></div>
+    <div class="modal-btns">
+      <button class="btn btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveClient()">Save — محفوظ کریں</button>
+    </div>`;
+}
+
+function saveClient() {
+  const name=document.getElementById('cName').value.trim();
+  const phone=document.getElementById('cPhone').value.trim();
+  const address=document.getElementById('cAddr').value.trim();
+  const note=document.getElementById('cNote').value.trim();
+  if(!name||!phone){alert('Name and phone are required!');return;}
+  if(editId) {
+    const c=clients.find(c=>c.id===editId);
+    Object.assign(c,{name,phone,address,note});
+  } else {
+    clients.push({id:Date.now(),name,phone,address,note,date:today()});
+  }
+  closeModal(); renderAll();
+}
+
+// ---- ORDER MODAL ----
+function orderModal(id) {
+  const o = id ? orders.find(o=>o.id===id) : null;
+  const cOpts = clients.map(c=>`<option value="${c.id}" ${o&&o.clientId===c.id?'selected':''}>${c.name}</option>`).join('');
+  const wOpts = workers.map(w=>`<option value="${w.id}" ${o&&o.workerId===w.id?'selected':''}>${w.name} (${w.type})</option>`).join('');
+  return `
+    <h3>📋 ${id?'Edit':'New'} Order</h3>
+    <div class="modal-sub">${id?'آرڈر تبدیل کریں':'نیا آرڈر شامل کریں'}</div>
+    <div class="form-group"><label>Client — کلائنٹ</label>
+      <select class="fsel" id="oClient">${clients.length?cOpts:'<option>No clients — پہلے کلائنٹ شامل کریں</option>'}</select></div>
+    <div class="form-group"><label>Clothing Item — کپڑے کی قسم</label>
+      <select class="fsel" id="oItem">
+        ${['Suit — سوٹ','Lehnga — لہنگا','Shirt — قمیض','Shalwar — شلوار','Dress — ڈریس','Blouse — بلاؤز','Dupatta — دوپٹہ','Other — دیگر'].map(i=>`<option ${o&&o.item===i?'selected':''}>${i}</option>`).join('')}
+      </select></div>
+    <div class="form-group"><label>Work Type — کام کی قسم</label>
+      <select class="fsel" id="oWork">
+        ${['Tailoring — سلائی','Embroidery — کڑھائی','Tailoring + Embroidery','Fitting — فٹنگ','Alteration — تبدیلی'].map(w=>`<option ${o&&o.workType===w?'selected':''}>${w}</option>`).join('')}
+      </select></div>
+    <div class="form-group"><label>Worker — کارکن</label>
+      <select class="fsel" id="oWorker"><option value="">-- Select Worker --</option>${wOpts}</select></div>
+    <div class="form-group"><label>Delivery Date — ڈیلیوری تاریخ</label>
+      <input type="date" id="oDate" value="${o?o.deliveryDate:''}" /></div>
+    <div class="form-group"><label>Amount (PKR) — رقم</label>
+      <input type="number" id="oAmount" placeholder="0" value="${o?o.amount:''}" /></div>
+    <div class="form-group"><label>Payment — ادائیگی</label>
+      <select class="fsel" id="oPayment">
+        <option value="unpaid" ${!o||o.payment==='unpaid'?'selected':''}>Unpaid — باقی</option>
+        <option value="paid" ${o&&o.payment==='paid'?'selected':''}>Paid — ادا</option>
+        <option value="advance" ${o&&o.payment==='advance'?'selected':''}>Advance — ایڈوانس</option>
+      </select></div>
+    <div class="form-group"><label>Status — حالت</label>
+      <select class="fsel" id="oStatus">
+        <option value="pending" ${!o||o.status==='pending'?'selected':''}>Pending — زیر التوا</option>
+        <option value="in-progress" ${o&&o.status==='in-progress'?'selected':''}>In Progress — جاری</option>
+        <option value="done" ${o&&o.status==='done'?'selected':''}>Done — مکمل</option>
+        <option value="delivered" ${o&&o.status==='delivered'?'selected':''}>Delivered — ڈیلیور</option>
+      </select></div>
+    <div class="form-group"><label>Note — نوٹ <span>(Optional)</span></label>
+      <textarea id="oNote">${o?o.note:''}</textarea></div>
+    <div class="modal-btns">
+      <button class="btn btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveOrder()">Save — محفوظ کریں</button>
+    </div>`;
+}
+
+function saveOrder() {
+  const clientId=parseInt(document.getElementById('oClient').value);
+  const item=document.getElementById('oItem').value;
+  const workType=document.getElementById('oWork').value;
+  const workerId=parseInt(document.getElementById('oWorker').value)||null;
+  const deliveryDate=document.getElementById('oDate').value;
+  const amount=parseFloat(document.getElementById('oAmount').value)||0;
+  const payment=document.getElementById('oPayment').value;
+  const status=document.getElementById('oStatus').value;
+  const note=document.getElementById('oNote').value.trim();
+  if(!clientId||!deliveryDate){alert('Please fill required fields!');return;}
+  if(editId) {
+    const o=orders.find(o=>o.id===editId);
+    Object.assign(o,{clientId,item,workType,workerId,deliveryDate,amount,payment,status,note});
+  } else {
+    orders.push({id:Date.now(),clientId,item,workType,workerId,deliveryDate,amount,payment,status,note,date:today()});
+  }
+  closeModal(); renderAll();
+}
+
+// ---- WORKER MODAL ----
+function workerModal(id) {
+  const w = id ? workers.find(w=>w.id===id) : null;
+  return `
+    <h3>🧵 ${id?'Edit':'New'} Worker</h3>
+    <div class="modal-sub">${id?'کارکن کی تفصیل تبدیل کریں':'نیا کارکن شامل کریں'}</div>
+    <div class="form-group"><label>Name — نام</label><input type="text" id="wName" placeholder="Worker name" value="${w?w.name:''}"/></div>
+    <div class="form-group"><label>Work Type — کام کی قسم</label>
+      <select class="fsel" id="wType">
+        ${['Tailor — درزی','Embroidery — کڑھائی','Both — دونوں','Finishing — فنشنگ'].map(t=>`<option ${w&&w.type===t?'selected':''}>${t}</option>`).join('')}
+      </select></div>
+    <div class="form-group"><label>Phone — فون <span>(Optional)</span></label><input type="tel" id="wPhone" placeholder="03xx-xxxxxxx" value="${w?w.phone:''}"/></div>
+    <div class="form-group"><label>Rate per piece (PKR) — فی کپڑا معاوضہ</label><input type="number" id="wRate" placeholder="0" value="${w?w.rate:''}"/></div>
+    <div class="form-group"><label>Payment Status — ادائیگی کی حالت</label>
+      <select class="fsel" id="wPayment">
+        <option value="unpaid" ${!w||w.payment==='unpaid'?'selected':''}>Unpaid — باقی</option>
+        <option value="paid" ${w&&w.payment==='paid'?'selected':''}>Paid — ادا</option>
+      </select></div>
+    <div class="form-group"><label>Note — نوٹ <span>(Optional)</span></label><textarea id="wNote">${w?w.note:''}</textarea></div>
+    <div class="modal-btns">
+      <button class="btn btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveWorker()">Save — محفوظ کریں</button>
+    </div>`;
+}
+
+function saveWorker() {
+  const name=document.getElementById('wName').value.trim();
+  const type=document.getElementById('wType').value;
+  const phone=document.getElementById('wPhone').value.trim();
+  const rate=parseFloat(document.getElementById('wRate').value)||0;
+  const payment=document.getElementById('wPayment').value;
+  const note=document.getElementById('wNote').value.trim();
+  if(!name){alert('Worker name is required!');return;}
+  if(editId) {
+    const w=workers.find(w=>w.id===editId);
+    Object.assign(w,{name,type,phone,rate,payment,note});
+  } else {
+    workers.push({id:Date.now(),name,type,phone,rate,payment,note,date:today()});
+  }
+  closeModal(); renderAll();
+}
+
+// ---- DELETE ----
+function deleteItem(type,id) {
+  if(!confirm('Delete this record? — کیا آپ واقعی حذف کرنا چاہتے ہیں؟')) return;
+  if(type==='client') clients=clients.filter(c=>c.id!==id);
+  else if(type==='order') orders=orders.filter(o=>o.id!==id);
+  else if(type==='worker') workers=workers.filter(w=>w.id!==id);
+  renderAll();
+}
+
+// ---- RENDER ----
+function renderAll() {
+  renderDashboard();
+  renderClients();
+  renderOrders();
+  renderWorkers();
+}
+
+function clientName(id) { const c=clients.find(c=>c.id===id); return c?c.name:'Unknown'; }
+function workerName(id) { const w=workers.find(w=>w.id===id); return w?w.name:'-'; }
+function today() { return new Date().toISOString().split('T')[0]; }
+
+function statusPill(s) {
+  const map={pending:'pill-pending',  'in-progress':'pill-progress', done:'pill-done', delivered:'pill-delivered'};
+  const labels={pending:'Pending',  'in-progress':'In Progress', done:'Done ✓', delivered:'Delivered 🎁'};
+  return `<span class="pill ${map[s]||''}">${labels[s]||s}</span>`;
+}
+
+function payPill(p) {
+  return p==='paid'?'<span class="pill pill-paid">Paid ✓</span>':p==='advance'?'<span class="pill pill-progress">Advance</span>':'<span class="pill pill-unpaid">Unpaid</span>';
+}
+
+function renderDashboard() {
+  document.getElementById('dClients').textContent = clients.length;
+  document.getElementById('dOrders').textContent = orders.length;
+  document.getElementById('dWorkers').textContent = workers.length;
+  const rev = orders.filter(o=>o.payment==='paid').reduce((a,o)=>a+o.amount,0);
+  document.getElementById('dRevenue').textContent = rev.toLocaleString();
+
+  const dOrd = document.getElementById('dashOrders');
+  const recent = orders.slice(-5).reverse();
+  dOrd.innerHTML = recent.length ? recent.map(o=>`<tr>
+    <td>${clientName(o.clientId)}</td>
+    <td style="font-size:12px">${o.item}</td>
+    <td>${statusPill(o.status)}</td>
+    <td style="font-family:'Space Mono',monospace;font-size:13px">${o.amount.toLocaleString()}</td>
+  </tr>`).join('') : '<tr class="empty-row"><td colspan="4">کوئی آرڈر نہیں</td></tr>';
+
+  const dPend = document.getElementById('dashPending');
+  const unpaid = orders.filter(o=>o.payment==='unpaid');
+  dPend.innerHTML = unpaid.length ? unpaid.map(o=>`<tr>
+    <td>${clientName(o.clientId)}</td>
+    <td style="font-family:'Space Mono',monospace;color:var(--red);font-size:13px">PKR ${o.amount.toLocaleString()}</td>
+    <td style="font-size:12px;color:var(--muted)">${o.deliveryDate}</td>
+  </tr>`).join('') : '<tr class="empty-row"><td colspan="3">سب ادائیگیاں مکمل ✓</td></tr>';
+}
+
+function renderClients() {
+  const tb = document.getElementById('clientTable');
+  if(!tb) return;
+  tb.innerHTML = clients.length ? clients.map((c,i)=>`<tr>
+    <td style="color:var(--muted)">${i+1}</td>
+    <td><strong>${c.name}</strong>${c.note?`<div style="font-size:11px;color:var(--muted)">${c.note}</div>`:''}</td>
+    <td>${c.phone}</td>
+    <td style="font-size:13px;color:var(--muted)">${c.address||'-'}</td>
+    <td><span class="pill pill-progress">${orders.filter(o=>o.clientId===c.id).length} orders</span></td>
+    <td><div style="display:flex;gap:6px">
+      <button class="btn btn-outline btn-sm" onclick="openModal('client',${c.id})">Edit</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteItem('client',${c.id})">Delete</button>
+    </div></td>
+  </tr>`).join('') : '<tr class="empty-row"><td colspan="6">کوئی کلائنٹ نہیں — Add your first client</td></tr>';
+}
+
+function renderOrders() {
+  const tb = document.getElementById('orderTable');
+  if(!tb) return;
+  const fs = document.getElementById('filterStatus')?.value||'';
+  let filtered = orders;
+  if(fs) filtered = filtered.filter(o=>o.status===fs);
+  tb.innerHTML = filtered.length ? filtered.map((o,i)=>`<tr>
+    <td style="color:var(--muted)">${i+1}</td>
+    <td><strong>${clientName(o.clientId)}</strong></td>
+    <td style="font-size:12px">${o.item}<br><span style="color:var(--muted);font-size:11px">${o.workType}</span></td>
+    <td style="font-size:13px">${workerName(o.workerId)}</td>
+    <td style="font-size:12px;color:var(--muted)">${o.deliveryDate}</td>
+    <td>${statusPill(o.status)}</td>
+    <td style="font-family:'Space Mono',monospace;font-size:13px">PKR ${o.amount.toLocaleString()}</td>
+    <td>${payPill(o.payment)}</td>
+    <td><div style="display:flex;gap:4px">
+      <button class="btn btn-outline btn-sm" onclick="openModal('order',${o.id})">Edit</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteItem('order',${o.id})">Del</button>
+    </div></td>
+  </tr>`).join('') : '<tr class="empty-row"><td colspan="9">کوئی آرڈر نہیں — Add first order</td></tr>';
+}
+
+function renderWorkers() {
+  const grid = document.getElementById('workerGrid');
+  const empty = document.getElementById('workerEmpty');
+  if(!grid) return;
+  if(!workers.length) { grid.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display='none';
+  grid.innerHTML = workers.map(w=>{
+    const myOrders = orders.filter(o=>o.workerId===w.id);
+    const completed = myOrders.filter(o=>o.status==='done'||o.status==='delivered').length;
+    return `<div class="worker-card">
+      <div class="worker-name">🧵 ${w.name}</div>
+      <div class="worker-type">${w.type}</div>
+      ${w.phone?`<div style="font-size:12px;color:var(--muted);margin-bottom:6px">📞 ${w.phone}</div>`:''}
+      <div class="worker-stat"><span style="color:var(--muted)">Rate/piece</span><span style="font-family:'Space Mono',monospace">PKR ${w.rate.toLocaleString()}</span></div>
+      <div class="worker-stat"><span style="color:var(--muted)">Total Orders</span><span>${myOrders.length}</span></div>
+      <div class="worker-stat"><span style="color:var(--muted)">Completed</span><span style="color:var(--green)">${completed}</span></div>
+      <div class="worker-stat"><span style="color:var(--muted)">Payment</span>${payPill(w.payment)}</div>
+      <div class="worker-actions">
+        <button class="btn btn-outline btn-sm" style="flex:1" onclick="openModal('worker',${w.id})">Edit</button>
+        <button class="btn btn-danger btn-sm" style="flex:1" onclick="deleteItem('worker',${w.id})">Delete</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ---- CSV EXPORT ----
+function exportCSV(type) {
+  let csv='', filename='';
+  if(type==='clients'||type==='all') {
+    csv += 'CLIENTS\n';
+    csv += 'ID,Name,Phone,Address,Total Orders,Date Added\n';
+    csv += clients.map(c=>`${c.id},"${c.name}","${c.phone}","${c.address||''}",${orders.filter(o=>o.clientId===c.id).length},"${c.date}"`).join('\n');
+    csv += '\n\n';
+    filename = 'clients.csv';
+  }
+  if(type==='orders'||type==='all') {
+    csv += 'ORDERS\n';
+    csv += 'ID,Client,Item,Work Type,Worker,Delivery Date,Amount,Payment,Status,Note,Date Added\n';
+    csv += orders.map(o=>`${o.id},"${clientName(o.clientId)}","${o.item}","${o.workType}","${workerName(o.workerId)}","${o.deliveryDate}",${o.amount},"${o.payment}","${o.status}","${o.note||''}","${o.date}"`).join('\n');
+    csv += '\n\n';
+    filename = 'orders.csv';
+  }
+  if(type==='workers'||type==='all') {
+    csv += 'WORKERS\n';
+    csv += 'ID,Name,Type,Phone,Rate Per Piece,Payment Status,Total Orders,Completed,Note,Date Added\n';
+    csv += workers.map(w=>{
+      const myOrders=orders.filter(o=>o.workerId===w.id);
+      const done=myOrders.filter(o=>o.status==='done'||o.status==='delivered').length;
+      return `${w.id},"${w.name}","${w.type}","${w.phone||''}",${w.rate},"${w.payment}",${myOrders.length},${done},"${w.note||''}","${w.date}"`;
+    }).join('\n');
+    filename = 'workers.csv';
+  }
+  if(type==='all') filename='boutique_full_report.csv';
+
+  const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=filename; a.click();
+  URL.revokeObjectURL(url);
+}
+
+renderAll();
+</script>
+</body>
+</html>
